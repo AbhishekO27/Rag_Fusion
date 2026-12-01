@@ -1,0 +1,32 @@
+Retrieval-Augmented Generation (RAG)
+
+RAG is a method for answering questions using an external document collection.
+First the system converts the user question into an embedding vector.
+Then it searches a vector index for the most similar text chunks.
+Finally a language model writes an answer using only those retrieved chunks.
+
+This grounding step reduces hallucination when the facts live in the uploaded files
+rather than in the model's training data.
+
+Chunking
+
+Documents are split into overlapping windows of text called chunks.
+A typical chunk size is a few hundred tokens with a small overlap so that
+sentences near a split are not lost. Each chunk stores metadata such as the
+source filename and the chunk index. Those metadata fields are used later
+as citations in the generated answer.
+
+Query rewriting
+
+A single user question can be phrased in several ways. Query rewriting produces
+alternative search queries, for example by using synonyms, expanding acronyms,
+or focusing on one sub-question. In a full RAG-Fusion system each rewrite would
+be retrieved independently and the result lists would be merged with Reciprocal
+Rank Fusion. In the current prototype, four rewrites are generated but they are
+not yet used for retrieval.
+
+Limitations
+
+If the index is empty, retrieval returns no chunks and the system cannot answer.
+If the relevant fact is never extracted from a scanned PDF, retrieval will miss it.
+The quality of the answer depends on both the embedding model and the generator model.
